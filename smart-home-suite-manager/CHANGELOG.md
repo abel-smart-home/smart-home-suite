@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.15.0 - 2026-12-16
+
+Versión final del Modo cliente. Consolida las pre-releases 1.15.0-alpha.1 a alpha.9 (más abajo, con el detalle de cada una) sin cambios funcionales respecto a alpha.9: solo se quitan las marcas alpha (versión y textos), se cierra la documentación y se añaden las notas de versión.
+
+- **Modo cliente** (desactivado por defecto): oculta paneles a usuarios no administradores y los aterriza en Smart Home. Opciones en *Configurar*.
+- **Soporte remoto autorizado por el cliente** (Smart Support 1.3.0): permitir, extender y finalizar; la cuenta de soporte no puede iniciar ni extender su ventana.
+- **Navegación garantizada** para el cliente en los 5 paneles, corrección de la ruta antigua `/smart-energy-advanced` y de los índices de los botones de Soporte, y color de los iconos de navegación en Soporte.
+- **Valores de fábrica**: navegación arriba en los 5 paneles, modo demo apagado, Automatizaciones visible al cliente.
+- **Add-on Manager**: `validate_component` ahora rechaza payloads incompletos (antes siempre pasaba).
+- Documentación permanente en `docs/CLIENT_MODE.md` (reemplaza a `ALPHA.md`); notas en `RELEASE_NOTES_1.15.0.md` y `ROLLBACK-1.15.0.md`.
+
 ## 1.15.0-alpha.9 - 2026-11-24 · ALPHA
 
 - **Iconos de la navegación de Soporte con su color.** En Soporte el color de cada botón solo se aplicaba al botón activo; si el botón «Soporte» estaba oculto (como en una casa real), ningún icono tomaba color y todos salían en gris, y cambiar el color en Personalización no tenía efecto visible. Ahora el color del botón se aplica siempre, igual que en Smart Home, Iluminación, Energía avanzada y Automatizaciones; solo si un botón no tiene color propio se usa el del texto (inactivo) o el activo.

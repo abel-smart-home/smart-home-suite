@@ -1,4 +1,4 @@
-"""Client Mode (alpha) for Smart Home Suite.
+"""Client Mode for Smart Home Suite.
 
 Hides non-essential sidebar panels from non-administrator users so that an
 end customer only sees what the installer decided to expose. Administrators
@@ -11,7 +11,7 @@ false or the user is an administrator. Client Mode re-registers the selected
 panels with ``require_admin=True`` through the public frontend API and
 restores them when the mode is disabled or the Suite is unloaded.
 
-Important limits (by design, documented in ALPHA.md)
+Important limits (by design, documented in docs/CLIENT_MODE.md)
 ----------------------------------------------------
 * This is UI-level hiding, not a security boundary. A non-admin user can still
   call Home Assistant APIs. Real protection is the non-admin role itself.

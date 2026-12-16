@@ -39,7 +39,7 @@ class SmartHomeSuiteConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class SmartHomeSuiteOptionsFlow(config_entries.OptionsFlow):
-    """Enable or disable Suite modules and configure Client Mode (alpha)."""
+    """Enable or disable Suite modules and configure Client Mode."""
 
     async def async_step_init(self, user_input: dict | None = None) -> FlowResult:
         current = self.config_entry.options.get("modules", {})

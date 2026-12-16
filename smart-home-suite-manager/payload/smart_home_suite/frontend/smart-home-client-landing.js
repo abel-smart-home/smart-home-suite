@@ -1,5 +1,5 @@
 /*
- * Smart Home Suite - Client landing (alpha)
+ * Smart Home Suite - Client landing
  *
  * Loaded on every Home Assistant page through frontend.add_extra_js_url.
  * For NON-administrator users, while Client Mode is enabled on the server, any

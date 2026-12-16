@@ -15,14 +15,14 @@
     "step": {
       "init": {
         "title": "Módulos de Smart Home Suite",
-        "description": "Activa solo los módulos que utilizará esta instalación. El Modo cliente (alpha) oculta los paneles elegidos a los usuarios que no son administradores.",
+        "description": "Activa solo los módulos que utilizará esta instalación. El Modo cliente oculta los paneles elegidos a los usuarios que no son administradores.",
         "data": {
           "smart_home": "Smart Home",
           "smart_lighting": "Smart Lighting",
           "smart_energy_advanced": "Energía avanzada",
           "smart_automations": "Automatizaciones",
           "smart_support": "Soporte remoto",
-          "client_mode_enabled": "Modo cliente (alpha)",
+          "client_mode_enabled": "Modo cliente",
           "client_hidden_panels": "Paneles ocultos al cliente",
           "client_allow_support": "El cliente puede autorizar soporte remoto",
           "client_home_panel": "Panel de inicio del cliente"

@@ -15,14 +15,14 @@
     "step": {
       "init": {
         "title": "Smart Home Suite modules",
-        "description": "Enable only the modules used by this installation. Client Mode (alpha) hides the selected panels from non-administrator users.",
+        "description": "Enable only the modules used by this installation. Client Mode hides the selected panels from non-administrator users.",
         "data": {
           "smart_home": "Smart Home",
           "smart_lighting": "Smart Lighting",
           "smart_energy_advanced": "Advanced Energy",
           "smart_automations": "Automations",
           "smart_support": "Remote Support",
-          "client_mode_enabled": "Client Mode (alpha)",
+          "client_mode_enabled": "Client Mode",
           "client_hidden_panels": "Panels hidden from clients",
           "client_allow_support": "Clients can authorize remote support",
           "client_home_panel": "Client landing panel"
