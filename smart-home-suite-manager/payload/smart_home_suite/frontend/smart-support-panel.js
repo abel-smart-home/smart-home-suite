@@ -14,7 +14,9 @@
  * - no external JavaScript dependencies
  */
 
-const PANEL_VERSION = "1.2.0";
+const PANEL_VERSION = "1.3.0";
+// Rutas guardadas por versiones anteriores que nunca existieron como panel.
+const LEGACY_PANEL_PATHS = { "/smart-energy-advanced": "/energy-advanced" };
 const BACKEND_DOMAIN = "smart_support_panel";
 const HOLD_MS = 550;
 const MOVE_CANCEL_PX = 12;
@@ -223,8 +225,8 @@ const DEFAULTS = {
     fallback_icon: "mdi:home-assistant"
   },
   navigation: {
-    show: false,
-    position: "bottom",
+    show: true,
+    position: "top",
     columns: 4,
     gap: 8,
     button_height: 58,
@@ -238,9 +240,9 @@ const DEFAULTS = {
     show_labels: true,
     buttons: [
       { id: "home", show: true, label: "Inicio", icon: "mdi:home", path: "/smart-home", color: "#35ddd5" },
-      { id: "lighting", show: false, label: "Luces", icon: "mdi:lightbulb-group", path: "/lighting", color: "#35ddd5" },
-      { id: "energy", show: false, label: "Energía", icon: "mdi:flash", path: "/smart-energy-advanced", color: "#35ddd5" },
-      { id: "support", show: true, label: "Soporte", icon: "mdi:headset", path: "/support", color: "#35ddd5" }
+      { id: "lighting", show: true, label: "Luces", icon: "mdi:lightbulb-group", path: "/lighting", color: "#ffd66b" },
+      { id: "energy", show: true, label: "Energía", icon: "mdi:lightning-bolt-circle", path: "/energy-advanced", color: "#35ddd5" },
+      { id: "automations", show: true, label: "Automatiza", icon: "mdi:robot", path: "/smart-automations", color: "#b59cff" }
     ]
   }
 };
@@ -410,6 +412,7 @@ class SmartSupportPanel extends HTMLElement {
       active: Boolean(state.active),
       account_active: Boolean(state.account_active),
       tracked_active: Boolean(state.tracked_active),
+      client_can_authorize: state.client_can_authorize === true,
       started_at: state.started_at || null,
       expires_at: state.expires_at || null,
       duration_hours: state.duration_hours ?? null,
@@ -495,6 +498,12 @@ class SmartSupportPanel extends HTMLElement {
       if (whatsappIndex >= 0) buttons.splice(whatsappIndex, 0, ext); else buttons.push(ext);
     }
     cfg.actions.buttons = buttons;
+    if (Array.isArray(cfg.navigation?.buttons)) {
+      cfg.navigation.buttons = cfg.navigation.buttons.map((b) => {
+        const fixed = b && LEGACY_PANEL_PATHS[String(b.path || "").replace(/\/+$/, "")];
+        return fixed ? { ...b, path: fixed } : b;
+      });
+    }
     const remote = cfg.remote_support || (cfg.remote_support = {});
     remote.min_hours = Math.min(168, Math.max(2, this._num(remote.min_hours, 2)));
     remote.max_hours = Math.min(168, Math.max(remote.min_hours, this._num(remote.max_hours, 24)));
@@ -504,7 +513,23 @@ class SmartSupportPanel extends HTMLElement {
   }
 
   _config() {
-    return deepMerge(DEFAULTS, (this._editorOpen && this._editConfig) ? this._editConfig : this._storedConfig);
+    const cfg = deepMerge(DEFAULTS, (this._editorOpen && this._editConfig) ? this._editConfig : this._storedConfig);
+    return this._withClientNavigation(cfg);
+  }
+
+  // Un cliente nunca debe quedar atrapado en /support: si la configuración guardada tiene la
+  // navegación apagada, o sin ningún botón hacia otro panel, se usa la navegación de fábrica.
+  // Solo afecta a usuarios no administradores y no cambia lo guardado.
+  _withClientNavigation(cfg) {
+    const user = this._hass?.user;
+    if (!user || user.is_admin || (this._editorOpen && this._editConfig)) return cfg;
+    const nav = cfg.navigation;
+    const leaves = (b) => b && b.show && b.path && String(b.path).replace(/\/+$/, "") !== "/support";
+    const usable = Array.isArray(nav.buttons) && nav.buttons.some(leaves);
+    if (nav.show && usable) return cfg;
+    nav.show = true;
+    if (!usable) nav.buttons = deepClone(DEFAULTS.navigation.buttons);
+    return cfg;
   }
 
   _queueRender() {
@@ -604,7 +629,12 @@ class SmartSupportPanel extends HTMLElement {
     if (!item?.show) return false;
     const visibility = item.visibility || "all";
     if (visibility === "hidden") return false;
-    if (visibility === "admin" && !this._hass?.user?.is_admin) return false;
+    if (visibility === "admin" && !this._hass?.user?.is_admin) {
+      // Clients may authorize/close remote support when the backend allows it.
+      const clientSupportAction = ["support_start", "support_stop", "support_extend"].includes(item.type)
+        && this._supportState?.client_can_authorize === true;
+      if (!clientSupportAction) return false;
+    }
     const showWhen = item.show_when || "always";
     if (status) {
       if (showWhen === "active" && status.active !== true) return false;
@@ -760,10 +790,10 @@ class SmartSupportPanel extends HTMLElement {
     const n = cfg.navigation;
     if (!n.show) return "";
     const path = window.location.pathname;
-    const buttons = (n.buttons || []).filter(b => b.show).map((b, index) => {
+    const buttons = (n.buttons || []).map((b, index) => ({ b, index })).filter(({ b }) => b.show).map(({ b, index }) => {
       const active = b.path && (path === b.path || path.startsWith(`${b.path}/`));
       return `<button class="nav-button ${active ? "active" : ""}" data-nav-index="${index}" style="--nav-color:${this._escape(b.color || n.active_color)}">
-        ${this._icon(b.icon, n.icon_size, active ? (b.color || n.active_color) : n.text_color)}
+        ${this._icon(b.icon, n.icon_size, b.color || (active ? n.active_color : n.text_color))}
         ${n.show_labels ? `<span>${this._escape(b.label)}</span>` : ""}
       </button>`;
     }).join("");

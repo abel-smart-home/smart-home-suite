@@ -16,6 +16,30 @@ const HOLD_MS = 550;
 const MOVE_TOLERANCE = 12;
 
 const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
+// Rutas que versiones anteriores traían de fábrica y que no existen. Las configuraciones ya
+// guardadas las conservan, así que se corrigen al mostrar (no se modifica lo guardado).
+const LEGACY_NAV_PATHS = { "/smart-energy-advanced": "/energy-advanced" };
+const repairNavigationPaths = (cfg) => {
+  const buttons = cfg?.navigation?.buttons;
+  if (Array.isArray(buttons)) buttons.forEach((b) => { if (b && LEGACY_NAV_PATHS[b.path]) b.path = LEGACY_NAV_PATHS[b.path]; });
+  return cfg;
+};
+
+// Un cliente (usuario no administrador) nunca debe quedar sin forma de moverse entre páginas:
+// si la configuración guardada apaga la navegación o no deja ningún botón hacia otro panel,
+// se usa la navegación de fábrica. Solo afecta a la vista: no cambia lo guardado ni lo que
+// ve el administrador (que puede seguir apagándola).
+function withClientNavigation(cfg, hass, ownPath = "/lighting") {
+  const user = hass?.user;
+  if (!user || user.is_admin || !cfg?.navigation) return cfg;
+  const nav = cfg.navigation;
+  const leaves = (b) => b && b.show && b.path && String(b.path).replace(/\/+$/, "") !== ownPath;
+  const usable = Array.isArray(nav.buttons) && nav.buttons.some(leaves);
+  if (nav.show && usable) return cfg;
+  nav.show = true;
+  if (!usable) nav.buttons = deepClone(DEFAULTS.navigation.buttons);
+  return cfg;
+}
 
 function deepMerge(base, custom) {
   if (Array.isArray(base)) return Array.isArray(custom) ? deepClone(custom) : deepClone(base);
@@ -93,8 +117,8 @@ const DEFAULTS = {
     font_family: "Roboto, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   },
   navigation: {
-    show: false,
-    position: "bottom",
+    show: true,
+    position: "top",
     columns: 4,
     gap: 8,
     button_height: 58,
@@ -108,8 +132,9 @@ const DEFAULTS = {
     show_labels: true,
     buttons: [
       { show: true, label: "Inicio", icon: "mdi:home", path: "/smart-home", color: "#35ddd5" },
-      { show: true, label: "Luces", icon: "mdi:lightbulb-group", path: "/lighting", color: "#ffd66b" },
-      { show: false, label: "Energía", icon: "mdi:flash", path: "/smart-energy-advanced", color: "#35ddd5" },
+      { show: true, label: "Energía", icon: "mdi:lightning-bolt-circle", path: "/energy-advanced", color: "#35ddd5" },
+      { show: true, label: "Automatiza", icon: "mdi:robot", path: "/smart-automations", color: "#b59cff" },
+      { show: true, label: "Soporte", icon: "mdi:face-agent", path: "/support", color: "#35ddd5" },
     ],
   },
   areas: [
@@ -209,9 +234,9 @@ class SmartLightingPanel extends HTMLElement {
 
   _config() {
     const source = this._editorOpen && this._editConfig ? this._editConfig : this._storedConfig;
-    const cfg = deepMerge(DEFAULTS, source || {});
+    const cfg = repairNavigationPaths(deepMerge(DEFAULTS, source || {}));
     if (!Array.isArray(cfg.areas) || !cfg.areas.length) cfg.areas = deepClone(DEFAULTS.areas);
-    return cfg;
+    return withClientNavigation(cfg, this._hass, "/lighting");
   }
 
   _queueRender(preserve = false) {
