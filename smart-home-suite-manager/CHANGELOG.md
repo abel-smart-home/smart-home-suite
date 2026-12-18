@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.15.1-alpha.1 - 2026-12-17 · ALPHA
+
+- **Navegación de fábrica única.** Nuevo `frontend/smart-home-navigation.js`: define una sola vez los 5 destinos (Inicio, Luces, Energía, Automatiza, Soporte), con iconos, rutas y colores. Los 5 paneles y la constante de la red de seguridad de Smart Home (Panel V3) toman sus botones de ahí; cada panel omite su propio destino. Antes había 6 listas duplicadas que se desincronizaban.
+- **Valores de fábrica unificados** (según el diseño del instalador): Inicio, Luces (`lightbulb-on`, `#dadd36`), Energía (con tilde), Automatiza (`robot-excited`) y Soporte (`face-agent`), en ese orden en todos los paneles.
+- **Normalizar navegación** (solo administrador, en Personalización → Navegación de cada panel): vista previa por destino, respeta los botones ocultos a propósito, conserva botones personalizados, corrige rutas antiguas y botones repetidos, no escribe hasta Guardar y se puede deshacer (`navigation.normalized`).
+- La red de seguridad del cliente **no cambia**.
+- `validate_release.py` valida la navegación compartida (reemplaza la lectura por regex de las listas literales). `run.sh` (`validate_component`) y la integración comprueban que exista el archivo nuevo.
+- Prueba nueva `scripts/nav_test/` (202 comprobaciones, más `validate_component_test.sh`) sobre la cadena real de los 5 paneles.
+- `run.sh` exige el archivo de navegación compartida solo en versiones ≥ 1.15.1: los respaldos 1.15.0 y anteriores siguen pudiendo restaurarse.
+- Normalizar dos veces conserva la lista original para *Deshacer*; entradas no válidas se limpian y los botones personalizados no repiten ids de destinos.
+- Limitación conocida: un botón sin el campo `show` se considera visible al normalizar (algunos paneles lo ocultan al dibujar).
+- Ayuda del editor de Iluminación y de Smart Home: ejemplos de ruta corregidos (`/energy-advanced`).
+- Caché renovada (`suite1151a1`; archivo compartido `?v=1151-nav1`). El recurso del puente de Lovelace no cambia.
+- Versiones de los módulos sin cambio.
+
 ## 1.15.0 - 2026-12-16
 
 Versión final del Modo cliente. Consolida las pre-releases 1.15.0-alpha.1 a alpha.9 (más abajo, con el detalle de cada una) sin cambios funcionales respecto a alpha.9: solo se quitan las marcas alpha (versión y textos), se cierra la documentación y se añaden las notas de versión.

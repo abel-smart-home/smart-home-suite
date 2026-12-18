@@ -25,6 +25,7 @@ from .support_health import (
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 STATIC_URL = "/smart_home_suite_static"
+NAVIGATION_FRONTEND_FILE = "smart-home-navigation.js"
 
 
 async def _async_register_static_frontend(hass: HomeAssistant) -> None:
@@ -33,6 +34,9 @@ async def _async_register_static_frontend(hass: HomeAssistant) -> None:
     if data.get("static_registered"):
         return
     frontend_dir = Path(__file__).resolve().parent / "frontend"
+    if not (frontend_dir / NAVIGATION_FRONTEND_FILE).is_file():
+        # Los 5 paneles importan la navegación compartida; sin ella no cargan.
+        _LOGGER.error("Smart Home Suite shared navigation is missing: %s", NAVIGATION_FRONTEND_FILE)
     try:
         await hass.http.async_register_static_paths(
             [StaticPathConfig(STATIC_URL, str(frontend_dir), False)]

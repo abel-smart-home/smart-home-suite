@@ -14,6 +14,8 @@
  * - no external JavaScript dependencies
  */
 
+import { factoryNavButtons, navNormalizeHtml, handleNavNormalizeCommand } from "/smart_home_suite_static/smart-home-navigation.js?v=1151-nav1";
+
 const PANEL_VERSION = "1.3.0";
 // Rutas guardadas por versiones anteriores que nunca existieron como panel.
 const LEGACY_PANEL_PATHS = { "/smart-energy-advanced": "/energy-advanced" };
@@ -238,12 +240,7 @@ const DEFAULTS = {
     icon_size: 24,
     font_size: 11,
     show_labels: true,
-    buttons: [
-      { id: "home", show: true, label: "Inicio", icon: "mdi:home", path: "/smart-home", color: "#35ddd5" },
-      { id: "lighting", show: true, label: "Luces", icon: "mdi:lightbulb-group", path: "/lighting", color: "#ffd66b" },
-      { id: "energy", show: true, label: "Energía", icon: "mdi:lightning-bolt-circle", path: "/energy-advanced", color: "#35ddd5" },
-      { id: "automations", show: true, label: "Automatiza", icon: "mdi:robot", path: "/smart-automations", color: "#b59cff" }
-    ]
+    buttons: factoryNavButtons("/support")
   }
 };
 
@@ -1124,7 +1121,7 @@ class SmartSupportPanel extends HTMLElement {
   }
 
   _editorNavigation(cfg) {
-    return `<div class="editor-section"><div class="editor-card"><div class="editor-card-title">Barra de navegación</div><div class="form-grid">
+    return `<div class="editor-section">${navNormalizeHtml({ nav: this._editConfig?.navigation, ownPath: "/support", store: (this._navNorm ||= {}), escape: (v) => this._escape(v), attr: "data-command", btnClass: "add-btn" })}<div class="editor-card"><div class="editor-card-title">Barra de navegación</div><div class="form-grid">
       ${this._field("navigation.show","Mostrar navegación","checkbox",{full:true})}
       ${this._field("navigation.position","Posición","select",{options:[["top","Arriba"],["bottom","Abajo"]]})}
       ${this._field("navigation.columns","Columnas","number",{min:1,max:8})}
@@ -1558,6 +1555,7 @@ class SmartSupportPanel extends HTMLElement {
     else if (cmd === "delete-action") this._deleteFromList("actions.buttons", Number(el.dataset.index));
     else if (cmd === "move-action-up") this._moveInList("actions.buttons", Number(el.dataset.index), -1);
     else if (cmd === "move-action-down") this._moveInList("actions.buttons", Number(el.dataset.index), 1);
+    else if (typeof cmd === "string" && cmd.startsWith("nav-norm-")) this._navNormalize(cmd, el);
     else if (cmd === "add-nav") this._addNav();
     else if (cmd === "delete-nav") this._deleteFromList("navigation.buttons", Number(el.dataset.index));
     else if (cmd === "move-nav-up") this._moveInList("navigation.buttons", Number(el.dataset.index), -1);
@@ -1583,6 +1581,12 @@ class SmartSupportPanel extends HTMLElement {
       label_color: "", secondary_color: "", background: "", border_color: ""
     });
     this._rerenderEditorPreserve();
+  }
+
+  _navNormalize(cmd, el) {
+    const out = handleNavNormalizeCommand(cmd, el, this._editConfig?.navigation, "/support", (this._navNorm ||= {}));
+    this._rerenderEditorPreserve();
+    if (out?.toast) this._toast(out.toast, out.toastType);
   }
 
   _addNav() {

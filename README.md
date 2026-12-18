@@ -28,7 +28,7 @@ Documentación: [docs/CLIENT_MODE.md](docs/CLIENT_MODE.md) · Cambios: [CHANGELO
 
 ### Versiones
 
-- Suite / Manager: **1.15.0**
+- Suite / Manager: **1.15.1-alpha.1**
 - Smart Home: **1.6.0** · Panel V3.1.0
 - Smart Lighting: **1.4.1**
 - Smart Energy Advanced: **1.5.3**

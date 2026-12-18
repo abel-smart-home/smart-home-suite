@@ -9,6 +9,8 @@
  * - No external JavaScript dependencies.
  */
 
+import { factoryNavButtons, navNormalizeHtml, handleNavNormalizeCommand } from "/smart_home_suite_static/smart-home-navigation.js?v=1151-nav1";
+
 const PANEL_VERSION = "2.0.5";
 
 
@@ -106,12 +108,7 @@ const DEFAULTS = {
     icon_size: 24,
     font_size: 11,
     show_labels: true,
-    buttons: [
-      { show: true, label: "Energía", icon: "mdi:lightning-bolt-circle", path: "/energy-advanced", color: "#35ddd5" },
-      { show: true, label: "Luces", icon: "mdi:lightbulb-group", path: "/lighting", color: "#ffd66b" },
-      { show: true, label: "Automatiza", icon: "mdi:robot", path: "/smart-automations", color: "#b59cff" },
-      { show: true, label: "Soporte", icon: "mdi:face-agent", path: "/support", color: "#35ddd5" },
-    ],
+    buttons: factoryNavButtons("/smart-home"),
   },
 
   monthly_cost: {
@@ -1323,6 +1320,7 @@ class SmartHomePanel extends HTMLElement {
       </div>`).join("");
 
     return [
+      navNormalizeHtml({ nav: this._editConfig?.navigation, ownPath: "/smart-home", store: (this._navNorm ||= {}), escape: (v) => this._escape(v), attr: "data-action", btnClass: "editor-btn" }),
       this._section("Barra de navegación", `${!n.show ? `<div class="nav-disabled-note">La navegación está desactivada. Activa “Mostrar navegación” para que los botones aparezcan en el panel. Al activar o agregar un botón también se habilitará automáticamente.</div>` : `<div class="nav-enabled-note">Navegación activa</div>`}<div class="field-grid">
         ${this._input("navigation.show","Mostrar navegación",n.show,{type:"checkbox",full:true})}
         ${this._input("navigation.position","Posición",n.position,{type:"select",options:[["top","Arriba"],["bottom","Abajo"]]})}
@@ -1337,7 +1335,7 @@ class SmartHomePanel extends HTMLElement {
         ${this._color("navigation.border_color","Borde",n.border_color)}
         ${this._color("navigation.text_color","Texto",n.text_color)}
         ${this._color("navigation.active_color","Activo",n.active_color)}
-      </div><div class="help">La ruta puede ser un custom panel o una ruta nativa de Home Assistant, por ejemplo /smart-home o /lovelace/energia.</div>`),
+      </div><div class="help">La ruta puede ser un custom panel o una ruta nativa de Home Assistant, por ejemplo /smart-home o /energy-advanced.</div>`),
       this._section("Botones", `${buttons}<button class="editor-btn" data-action="add-nav">+ Agregar botón</button>`),
     ].join("");
   }
@@ -1603,6 +1601,13 @@ class SmartHomePanel extends HTMLElement {
       } catch (err) {
         this._toast(`No se pudo restablecer: ${err?.message || err}`, "error");
       }
+      return;
+    }
+    if (typeof action === "string" && action.startsWith("nav-norm-")) {
+      const out = handleNavNormalizeCommand(action, target, this._editConfig?.navigation, "/smart-home", (this._navNorm ||= {}));
+      if (out?.toast) this._toast(out.toast, out.toastType);
+      this._lastSignature = "";
+      this._queueRender();
       return;
     }
     if (action === "add-nav") {

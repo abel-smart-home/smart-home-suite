@@ -1,0 +1,249 @@
+{
+  "_nota": "Solo el bloque navigation de cada panel (sin entidades, usuarios ni recetas). Representa la configuración guardada antigua de una casa ya configurada a mano.",
+  "home": {
+    "navigation": {
+      "show": true,
+      "position": "top",
+      "columns": 4,
+      "gap": 8,
+      "button_height": 58,
+      "radius": 16,
+      "background": "#11181e",
+      "border_color": "#26323a",
+      "text_color": "#aeb7be",
+      "active_color": "#35ddd5",
+      "icon_size": 24,
+      "font_size": 11,
+      "show_labels": true,
+      "buttons": [
+        {
+          "show": true,
+          "label": "Energia",
+          "icon": "mdi:lightning-bolt-circle",
+          "path": "/energy-advanced",
+          "color": "#35ddd5"
+        },
+        {
+          "show": true,
+          "label": "Luces",
+          "icon": "mdi:lightbulb-on",
+          "path": "/lighting",
+          "color": "#dadd36"
+        },
+        {
+          "show": true,
+          "label": "Automatiza",
+          "icon": "mdi:robot-happy",
+          "path": "/smart-automations",
+          "color": "#b59cff"
+        },
+        {
+          "show": true,
+          "label": "Soporte",
+          "icon": "mdi:face-agent",
+          "path": "/support",
+          "color": "#35ddd5"
+        }
+      ]
+    }
+  },
+  "lighting": {
+    "navigation": {
+      "show": true,
+      "position": "top",
+      "columns": 4,
+      "gap": 8,
+      "button_height": 58,
+      "radius": 16,
+      "background": "#11181e",
+      "border_color": "#26323a",
+      "text_color": "#aeb7be",
+      "active_color": "#ffd66b",
+      "icon_size": 24,
+      "font_size": 11,
+      "show_labels": true,
+      "buttons": [
+        {
+          "show": true,
+          "label": "Resumen",
+          "icon": "mdi:home",
+          "path": "/smart-home",
+          "color": "#35ddd5"
+        },
+        {
+          "show": true,
+          "label": "Energia",
+          "icon": "mdi:lightning-bolt-circle",
+          "path": "/energy-advanced",
+          "color": "#35ddd5"
+        },
+        {
+          "show": false,
+          "label": "Energía",
+          "icon": "mdi:flash",
+          "path": "/energy-advanced",
+          "color": "#35ddd5"
+        },
+        {
+          "show": true,
+          "label": "Automatiza",
+          "icon": "mdi:robot-excited",
+          "path": "/smart-automations",
+          "color": "#b59cff"
+        },
+        {
+          "show": true,
+          "label": "Soporte",
+          "icon": "mdi:face-agent",
+          "path": "/support",
+          "color": "#35ddd5"
+        }
+      ]
+    }
+  },
+  "energy": {
+    "navigation": {
+      "show": true,
+      "position": "top",
+      "columns": 4,
+      "gap": 8,
+      "button_height": 56,
+      "radius": 16,
+      "background": "#11181e",
+      "border_color": "#26323a",
+      "text_color": "#aeb7be",
+      "active_color": "#35ddd5",
+      "icon_size": 23,
+      "font_size": 11,
+      "show_labels": true,
+      "buttons": [
+        {
+          "show": true,
+          "label": "Resumen",
+          "icon": "mdi:home",
+          "path": "/smart-home",
+          "color": "#35ddd5"
+        },
+        {
+          "show": true,
+          "label": "Luces",
+          "icon": "mdi:lightbulb-on",
+          "path": "/lighting",
+          "color": "#dadd36"
+        },
+        {
+          "show": true,
+          "label": "Automatizar",
+          "icon": "mdi:robot-excited",
+          "path": "/smart-automations",
+          "color": "#b59cff"
+        },
+        {
+          "show": true,
+          "label": "Soporte",
+          "icon": "mdi:face-agent",
+          "path": "/support",
+          "color": "#35ddd5"
+        }
+      ]
+    }
+  },
+  "automations": {
+    "navigation": {
+      "show": true,
+      "position": "top",
+      "columns": 4,
+      "gap": 8,
+      "button_height": 58,
+      "radius": 15,
+      "background": "#11181e",
+      "border_color": "#26323a",
+      "text_color": "#8e9aa4",
+      "active_color": "#b59cff",
+      "icon_size": 23,
+      "font_size": 10,
+      "show_labels": true,
+      "buttons": [
+        {
+          "show": true,
+          "label": "Inicio",
+          "icon": "mdi:home",
+          "path": "/smart-home",
+          "color": "#35ddd5"
+        },
+        {
+          "show": true,
+          "label": "Luces",
+          "icon": "mdi:lightbulb-on",
+          "path": "/lighting",
+          "color": "#ffd66b"
+        },
+        {
+          "show": true,
+          "label": "Avanzado",
+          "icon": "mdi:lightning-bolt-circle",
+          "path": "/energy-advanced",
+          "color": "#35ddd5"
+        },
+        {
+          "show": true,
+          "label": "Soporte",
+          "icon": "mdi:face-agent",
+          "path": "/support",
+          "color": "#35ddd5"
+        }
+      ]
+    }
+  },
+  "support": {
+    "navigation": {
+      "show": true,
+      "position": "top",
+      "columns": 4,
+      "gap": 8,
+      "button_height": 58,
+      "radius": 16,
+      "background": "#11181e",
+      "border_color": "#26323a",
+      "text_color": "#aeb7be",
+      "active_color": "#35ddd5",
+      "icon_size": 24,
+      "font_size": 11,
+      "show_labels": true,
+      "buttons": [
+        {
+          "id": "home",
+          "show": true,
+          "label": "Inicio",
+          "icon": "mdi:home",
+          "path": "/smart-home",
+          "color": "#35ddd5"
+        },
+        {
+          "id": "lighting",
+          "show": true,
+          "label": "Luces",
+          "icon": "mdi:lightbulb-on",
+          "path": "/lighting",
+          "color": "#dadd36"
+        },
+        {
+          "id": "energy",
+          "show": true,
+          "label": "Automatiza",
+          "icon": "mdi:robot-excited",
+          "path": "/smart-automations",
+          "color": "#b59cff"
+        },
+        {
+          "id": "support",
+          "show": true,
+          "label": "Energia",
+          "icon": "mdi:lightning-bolt-circle",
+          "path": "/energy-advanced",
+          "color": "#35ddd5"
+        }
+      ]
+    }
+  }
+}
