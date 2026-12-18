@@ -80,25 +80,71 @@ FACTORY_PANELS = {
 }
 
 
+NAV_FILE = "smart-home-navigation.js"
+NAV_IMPORT = "/smart_home_suite_static/smart-home-navigation.js?v=1151-nav1"
+# Orden canónico de docs/CLIENT_MODE.md; cada panel muestra los otros 4.
+NAV_EXPECTED = (
+    ("home", "Inicio", "mdi:home", "/smart-home", "#35ddd5"),
+    ("lighting", "Luces", "mdi:lightbulb-on", "/lighting", "#dadd36"),
+    ("energy", "Energía", "mdi:lightning-bolt-circle", "/energy-advanced", "#35ddd5"),
+    ("automations", "Automatiza", "mdi:robot-excited", "/smart-automations", "#b59cff"),
+    ("support", "Soporte", "mdi:face-agent", "/support", "#35ddd5"),
+)
+
+
+def validate_shared_navigation() -> None:
+    """La navegación de fábrica es UNA definición compartida por los 5 paneles (1.15.1)."""
+    path = PAYLOAD / "frontend" / NAV_FILE
+    if not path.is_file():
+        fail(f"frontend/{NAV_FILE} is missing")
+    text = path.read_text(encoding="utf-8")
+    found = tuple(
+        re.findall(
+            r'Object\.freeze\(\{ id: "(\w+)", label: "([^"]+)", icon: "([^"]+)", '
+            r'path: "([^"]+)", color: "(#[0-9a-fA-F]{6})" \}\)',
+            text,
+        )
+    )
+    if found != NAV_EXPECTED:
+        fail(f"{NAV_FILE}: destinations differ from the factory profile: {found}")
+    for token in (
+        "NAV_SCHEMA_VERSION = 1",
+        "export function factoryNavButtons",
+        "export function planNavigationNormalization",
+        "export function applyNavigationPlan",
+        "export function undoNavigationNormalization",
+        "export function handleNavNormalizeCommand",
+        "export function navNormalizeHtml",
+        "previous_buttons",
+        '"/smart-energy-advanced": "/energy-advanced"',
+    ):
+        if token not in text:
+            fail(f"{NAV_FILE} is missing required token {token!r}")
+    if re.search(r"\bshow:\s*false\b", text.split("export function factoryNavButtons")[0]):
+        fail(f"{NAV_FILE}: factory destinations must not ship hidden")
+    if re.search(r"(document|window|localStorage|fetch)\b", re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)):
+        fail(f"{NAV_FILE}: must stay pure data/functions (no DOM, network or storage)")
+
+
 def validate_factory_profile() -> None:
-    """Factory defaults a clean install shows to a client (alpha.5)."""
+    """Factory defaults a clean install shows to a client."""
+    validate_shared_navigation()
     all_paths = set(FACTORY_PANELS.values())
     for filename, own_path in FACTORY_PANELS.items():
         text = (PAYLOAD / "frontend" / filename).read_text(encoding="utf-8")
-        match = re.search(
-            r"navigation:\s*\{.*?buttons:\s*\[(.*?)\n\s*\]", text, re.DOTALL
+        if NAV_IMPORT not in text:
+            fail(f"{filename}: must import the shared navigation as {NAV_IMPORT}")
+        if f'buttons: factoryNavButtons("{own_path}")' not in text:
+            fail(f"{filename}: factory navigation must be factoryNavButtons({own_path!r})")
+        literal = re.findall(
+            r'\{ (?:id: "[a-z_]+", )?show: (?:true|false), label: "[^"]*", icon: "mdi:[^"]+", path: "/(?:smart-home|lighting|energy-advanced|smart-automations|support)"',
+            text,
         )
-        if not match:
-            fail(f"{filename}: default navigation buttons not found")
-        block = match.group(1)
-        entries = re.findall(r'show:\s*(true|false).*?path:\s*"([^"]+)"', block)
-        shown = [path for flag, path in entries if flag == "true"]
-        expected = sorted(all_paths - {own_path})
-        if sorted(shown) != expected:
-            fail(
-                f"{filename}: factory navigation must show the other panels "
-                f"{expected}, got {sorted(shown)}"
-            )
+        if literal:
+            fail(f"{filename}: literal navigation buttons must not return ({len(literal)} found)")
+        for token in ("navNormalizeHtml(", "handleNavNormalizeCommand(", "nav-norm-"):
+            if token not in text:
+                fail(f"{filename}: Normalizar navegación is not wired ({token!r} missing)")
         nav_head = text[text.index("navigation:"):text.index("navigation:") + 120]
         if not re.search(r"show:\s*true", nav_head):
             fail(f"{filename}: factory navigation must be visible")
@@ -106,8 +152,24 @@ def validate_factory_profile() -> None:
             fail(f"{filename}: factory navigation must be on top")
         if not re.search(r"columns:\s*4", text[text.index("navigation:"):text.index("navigation:") + 200]):
             fail(f"{filename}: factory navigation must use 4 columns")
-        if len(entries) != len(shown):
-            fail(f"{filename}: factory navigation must not ship hidden buttons")
+    if len(all_paths) != 5:
+        fail("FACTORY_PANELS must list the 5 suite panels")
+
+    v3 = (PAYLOAD / "frontend" / "smart-home-panel-v3.js").read_text(encoding="utf-8")
+    if NAV_IMPORT not in v3 or 'Object.freeze(factoryNavButtons("/smart-home"))' not in v3:
+        fail("smart-home-panel-v3.js: client safety-net factory buttons must come from the shared navigation")
+
+    # El mismo ?v= del archivo compartido en todos los que lo importan (una sola instancia del módulo).
+    importers = [
+        f for f in (PAYLOAD / "frontend").glob("*.js")
+        if f.name != NAV_FILE and "smart-home-navigation.js?v=" in f.read_text(encoding="utf-8")
+    ]
+    for f in importers:
+        for url in re.findall(r"smart-home-navigation\.js\?v=[^\s\"']+", f.read_text(encoding="utf-8")):
+            if url != "smart-home-navigation.js?v=1151-nav1":
+                fail(f"{f.name}: shared navigation imported with a different cache token: {url}")
+    if len(importers) != 6:
+        fail(f"smart-home-navigation.js must be imported by 5 panels + Home v3 (found {len(importers)})")
 
     for filename in ("smart-home-panel.js", "smart-energy-advanced-panel.js"):
         text = (PAYLOAD / "frontend" / filename).read_text(encoding="utf-8")
@@ -367,6 +429,7 @@ def validate() -> None:
         "smart-automations-responsive.js",
         "smart-automations-alert-control.js",
         "smart-support-panel.js",
+        "smart-home-navigation.js",
     ):
         path = PAYLOAD / "frontend" / filename
         if not path.is_file() or path.stat().st_size < 1000:
@@ -423,7 +486,7 @@ def validate() -> None:
             'SMART_HOME_V3_DEFAULT_MAX_WIDTH = 1100',
             'SMART_HOME_V3_WIDE_COLUMNS = 4',
             'SMART_HOME_V3_LEGACY_AUTO_WIDTHS = new Set([520])',
-            'import "./smart-home-panel-runtime.js?v=110-guard100-cards100-module140-suite1150a5";',
+            'import "./smart-home-panel-runtime.js?v=110-guard100-cards100-module140-suite1151a1";',
             "class SmartHomePanelV3 extends LegacyPanel",
             'customElements.define("smart-home-panel-v3", SmartHomePanelV3)',
             "layout_v3",
@@ -473,7 +536,7 @@ def validate() -> None:
             'CARD_LAYOUT_RUNTIME_VERSION = "1.0.0"',
             'V3_BRIDGE_VERSION = "1.0.0"',
             '"type": "custom:smart-home-dashboard-card-v3"',
-            "?v=310-panel-module160-suite1150a8",
+            "?v=310-panel-module160-suite1151a1",
             "?v=100-v3bridge-suite1140",
         ),
         "smart_home wrapper",
@@ -513,7 +576,7 @@ def validate() -> None:
             'SMART_LIGHTING_EFFECTIVE_VERSION = "1.4.1"',
             'SMART_LIGHTING_ADAPTIVE_MAX_WIDTH = 1200',
             'LEGACY_AUTO_WIDTHS = new Set([520, 760])',
-            'import "./smart-lighting-layout.js?v=120-module130-suite1150a8";',
+            'import "./smart-lighting-layout.js?v=120-module130-suite1151a1";',
             "container-type:inline-size",
             "@container smart-lighting-page",
             ".smart-global-actions-grid",
@@ -534,7 +597,7 @@ def validate() -> None:
             'BASE_PANEL_VERSION = "1.0.3"',
             'LAYOUT_RUNTIME_VERSION = "1.2.0"',
             'RESPONSIVE_RUNTIME_VERSION = "1.1.0"',
-            "?v=110-responsive-module141-suite1150a8",
+            "?v=110-responsive-module141-suite1151a1",
         ),
         "smart_lighting wrapper",
     )
@@ -551,7 +614,7 @@ def validate() -> None:
         (
             'SMART_ENERGY_ORDERING_RUNTIME_VERSION = "1.0.0"',
             'SMART_ENERGY_EFFECTIVE_VERSION = "1.4.0"',
-            'import "./smart-energy-advanced-panel.js?v=131-suite1150a8-base";',
+            'import "./smart-energy-advanced-panel.js?v=131-suite1151a1-base";',
             "move-energy-section",
             "move-energy-widget",
             "smart_energy_advanced_panel.config",
@@ -573,7 +636,7 @@ def validate() -> None:
             'repeat(2,minmax(0,1fr))',
             'repeat(4,minmax(0,1fr))',
             'LEGACY_AUTO_WIDTHS = new Set([520])',
-            'import "./smart-energy-advanced-layout.js?v=100-module140-suite1150a8";',
+            'import "./smart-energy-advanced-layout.js?v=100-module140-suite1151a1";',
             "container-type:inline-size",
             ".metric-card.span-2",
             "grid-column:span 2",
@@ -595,7 +658,7 @@ def validate() -> None:
             'BASE_PANEL_VERSION = "1.3.1"',
             'LAYOUT_RUNTIME_VERSION = "1.0.0"',
             'RESPONSIVE_RUNTIME_VERSION = "1.3.0"',
-            "?v=130-responsive-module153-suite1150a8",
+            "?v=130-responsive-module153-suite1151a1",
         ),
         "smart_energy_advanced wrapper",
     )
@@ -642,7 +705,7 @@ def validate() -> None:
             'SMART_AUTOMATIONS_EFFECTIVE_VERSION = "1.2.0"',
             'SMART_AUTOMATIONS_ADAPTIVE_MAX_WIDTH = 1000',
             'LEGACY_AUTO_WIDTHS = new Set([520])',
-            'import "./smart-automations-runtime.js?v=100-layout100-color100-module111-suite1150a8";',
+            'import "./smart-automations-runtime.js?v=100-layout100-color100-module111-suite1151a1";',
             "container-type:inline-size",
             "@container smart-automations-page",
             "columns_mobile",
@@ -660,7 +723,7 @@ def validate() -> None:
         (
             'SMART_AUTOMATIONS_ALERT_CONTROL_RUNTIME_VERSION = "1.1.0"',
             'SMART_AUTOMATIONS_EFFECTIVE_VERSION = "1.3.2"',
-            'import "./smart-automations-responsive.js?v=100-responsive-module120-suite1150a8";',
+            'import "./smart-automations-responsive.js?v=100-responsive-module120-suite1151a1";',
             '"high_power"',
             '"energy_limit"',
             "notification_count",
@@ -698,7 +761,7 @@ def validate() -> None:
             'COLOR_PICKER_GUARD_VERSION = "1.0.0"',
             'RESPONSIVE_RUNTIME_VERSION = "1.0.0"',
             'ALERT_CONTROL_RUNTIME_VERSION = "1.1.0"',
-            "?v=110-alert-module132-suite1150a8",
+            "?v=110-alert-module132-suite1151a1",
         ),
         "smart_automations wrapper",
     )

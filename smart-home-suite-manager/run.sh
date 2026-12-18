@@ -105,6 +105,16 @@ _validate_component() {
       ;;
   esac
 
+  # Suite 1.15.1 moves the factory navigation to one shared frontend file.
+  # Keep 1.15.0 (and older) backups restorable even though they predate it.
+  case "${version}" in
+    0.*|1.[0-9].*|1.1[0-4].*|1.15.0|1.15.0-*)
+      ;;
+    *)
+      test -f "${path}/frontend/smart-home-navigation.js"
+      ;;
+  esac
+
   module_count=0
   : > /tmp/smart-home-suite-panel-paths.$$
   for module_dir in "${path}"/modules/*; do

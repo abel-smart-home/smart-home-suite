@@ -17,7 +17,7 @@ Suite 1.15.0 añade una capa de **producto** sobre Home Assistant: el instalador
 - **Soporte:** los iconos de navegación usan el color de cada botón.
 - **Add-on Manager:** la validación previa a instalar o restaurar nunca rechazaba nada; ahora sí rechaza payloads incompletos.
 
-Documentación: [docs/CLIENT_MODE.md](docs/CLIENT_MODE.md) · Cambios: [CHANGELOG](smart-home-suite-manager/CHANGELOG.md) · Reversión: [ROLLBACK-1.15.0.md](ROLLBACK-1.15.0.md).
+Documentación: [docs/CLIENT_MODE.md](docs/CLIENT_MODE.md) · Cambios: [CHANGELOG](smart-home-suite-manager/CHANGELOG.md) · Reversión: [ROLLBACK-1.15.1.md](ROLLBACK-1.15.1.md) (a 1.15.0) · [ROLLBACK-1.15.0.md](ROLLBACK-1.15.0.md).
 
 ### Compatibilidad
 
@@ -28,7 +28,7 @@ Documentación: [docs/CLIENT_MODE.md](docs/CLIENT_MODE.md) · Cambios: [CHANGELO
 
 ### Versiones
 
-- Suite / Manager: **1.15.0**
+- Suite / Manager: **1.15.1**
 - Smart Home: **1.6.0** · Panel V3.1.0
 - Smart Lighting: **1.4.1**
 - Smart Energy Advanced: **1.5.3**

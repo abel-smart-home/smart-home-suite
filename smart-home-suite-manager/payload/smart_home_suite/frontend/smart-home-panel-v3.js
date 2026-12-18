@@ -14,7 +14,8 @@
  * - Save synchronizes card_layout.order for rollback compatibility.
  */
 
-import "./smart-home-panel-runtime.js?v=110-guard100-cards100-module140-suite1150a5";
+import "./smart-home-panel-runtime.js?v=110-guard100-cards100-module140-suite1151a1";
+import { factoryNavButtons } from "/smart_home_suite_static/smart-home-navigation.js?v=1151-nav1";
 
 const SMART_HOME_PANEL_V3_VERSION = "3.1.0";
 const SMART_HOME_MODULE_VERSION = "1.6.0";
@@ -22,12 +23,7 @@ const SMART_HOME_LAYOUT_V3_SCHEMA_VERSION = 1;
 const SMART_HOME_V3_DEFAULT_BREAKPOINT = 700;
 
 // Navegación de fábrica de Smart Home (igual que la del panel base): los otros 4 destinos.
-const SMART_HOME_FACTORY_NAV_BUTTONS = Object.freeze([
-  { show: true, label: "Energía", icon: "mdi:lightning-bolt-circle", path: "/energy-advanced", color: "#35ddd5" },
-  { show: true, label: "Luces", icon: "mdi:lightbulb-group", path: "/lighting", color: "#ffd66b" },
-  { show: true, label: "Automatiza", icon: "mdi:robot", path: "/smart-automations", color: "#b59cff" },
-  { show: true, label: "Soporte", icon: "mdi:face-agent", path: "/support", color: "#35ddd5" },
-]);
+const SMART_HOME_FACTORY_NAV_BUTTONS = Object.freeze(factoryNavButtons("/smart-home"));
 
 // Un cliente (usuario no administrador) nunca debe quedar sin forma de moverse entre páginas:
 // si la configuración guardada apaga la navegación o no deja ningún botón hacia otro panel,

@@ -7,6 +7,8 @@
  * only UI configuration, recipe parameters and ownership metadata.
  */
 
+import { factoryNavButtons, navNormalizeHtml, handleNavNormalizeCommand } from "/smart_home_suite_static/smart-home-navigation.js?v=1151-nav1";
+
 const PANEL_VERSION = "1.0.0";
 const DOMAIN = "smart_automations_panel";
 const RECIPE_VERSION = "0.1.0";
@@ -157,12 +159,7 @@ const DEFAULTS = {
     icon_size: 23,
     font_size: 10,
     show_labels: true,
-    buttons: [
-      { show: true, label: "Inicio", icon: "mdi:home", path: "/smart-home", color: "#35ddd5" },
-      { show: true, label: "Luces", icon: "mdi:lightbulb-group", path: "/lighting", color: "#ffd66b" },
-      { show: true, label: "Energía", icon: "mdi:lightning-bolt-circle", path: "/energy-advanced", color: "#35ddd5" },
-      { show: true, label: "Soporte", icon: "mdi:face-agent", path: "/support", color: "#35ddd5" },
-    ],
+    buttons: factoryNavButtons("/smart-automations"),
   },
   instances: [],
 };
@@ -590,7 +587,7 @@ class SmartAutomationsPanel extends HTMLElement {
     if (this._settingsTab === "navigation") {
       const n = cfg.navigation;
       const buttons = (n.buttons || []).map((b, i) => `<div class="nav-editor"><div class="two">${this._fieldCheck(`settings.navigation.buttons.${i}.show`, "Mostrar", b.show)}${this._fieldText(`settings.navigation.buttons.${i}.label`, "Texto", b.label)}</div>${this._selectorField(`settings.navigation.buttons.${i}.icon`, "Icono", { icon: {} }, b.icon)}<div class="two">${this._fieldText(`settings.navigation.buttons.${i}.path`, "Ruta", b.path)}${this._fieldText(`settings.navigation.buttons.${i}.color`, "Color icono", b.color || n.text_color, "color")}</div><button class="mini danger-text" data-action="remove-nav" data-index="${i}">Eliminar botón</button></div>`).join("");
-      return `${this._fieldCheck("settings.navigation.show", "Mostrar navegación", n.show)}
+      return navNormalizeHtml({ nav: this._editSettings?.navigation, ownPath: "/smart-automations", store: (this._navNorm ||= {}), escape: (v) => this._escape(v), attr: "data-action", btnClass: "btn ghost" }) + `${this._fieldCheck("settings.navigation.show", "Mostrar navegación", n.show)}
         <div class="two">${this._fieldSelect("settings.navigation.position", "Posición", n.position, [["top","Arriba"],["bottom","Abajo"]])}${this._fieldCheck("settings.navigation.show_labels", "Mostrar texto", n.show_labels)}</div>
         <div class="three">${this._fieldNumber("settings.navigation.columns", "Columnas", n.columns, 1, 8, 1)}${this._fieldNumber("settings.navigation.gap", "Separación", n.gap, 0, 40, 1, "px")}${this._fieldNumber("settings.navigation.button_height", "Altura", n.button_height, 36, 120, 1, "px")}</div>
         <div class="three">${this._fieldNumber("settings.navigation.radius", "Radio", n.radius, 0, 50, 1, "px")}${this._fieldNumber("settings.navigation.icon_size", "Icono", n.icon_size, 12, 50, 1, "px")}${this._fieldNumber("settings.navigation.font_size", "Texto", n.font_size, 8, 24, 1, "px")}</div>
@@ -776,6 +773,12 @@ class SmartAutomationsPanel extends HTMLElement {
       return;
     }
     if (action === "toggle-automation") { await this._toggleInstance(target.dataset.instanceId); return; }
+    if (typeof action === "string" && action.startsWith("nav-norm-")) {
+      const out = handleNavNormalizeCommand(action, target, this._editSettings?.navigation, "/smart-automations", (this._navNorm ||= {}));
+      if (out?.toast) this._toast(out.toast, out.toastType);
+      this._queueRender();
+      return;
+    }
     if (action === "add-nav") {
       this._editSettings.navigation.buttons.push({ show: true, label: "Nuevo", icon: "mdi:circle-outline", path: "/", color: this._editSettings.navigation.text_color || this._editSettings.design.accent_color });
       this._queueRender(); return;

@@ -4,6 +4,8 @@
  * No external JavaScript dependencies.
  */
 
+import { factoryNavButtons, navNormalizeHtml, handleNavNormalizeCommand } from "/smart_home_suite_static/smart-home-navigation.js?v=1151-nav1";
+
 const PANEL_VERSION = "1.3.1";
 const BACKEND_DOMAIN = "smart_energy_advanced_panel";
 
@@ -110,12 +112,7 @@ const DEFAULTS = {
     icon_size: 23,
     font_size: 11,
     show_labels: true,
-    buttons: [
-      { show: true, label: "Resumen", icon: "mdi:home-lightning-bolt", path: "/smart-home", color: "#35ddd5" },
-      { show: true, label: "Luces", icon: "mdi:lightbulb-group", path: "/lighting", color: "#ffd66b" },
-      { show: true, label: "Automatiza", icon: "mdi:robot", path: "/smart-automations", color: "#b59cff" },
-      { show: true, label: "Soporte", icon: "mdi:face-agent", path: "/support", color: "#35ddd5" },
-    ],
+    buttons: factoryNavButtons("/energy-advanced"),
   },
 
   native_power_graph: {
@@ -1477,6 +1474,7 @@ class SmartEnergyAdvancedPanel extends HTMLElement {
     `).join("");
 
     return [
+      navNormalizeHtml({ nav: this._editConfig?.navigation, ownPath: "/energy-advanced", store: (this._navNorm ||= {}), escape: (v) => this._escape(v), attr: "data-action", btnClass: "editor-btn" }),
       this._editSection("Barra de navegación", `
         <div class="nav-note">Es independiente del botón que crearás en el resumen. Puedes dejarla apagada y entrar al panel únicamente mediante <b>/energy-advanced</b>.</div>
         <div class="field-grid">
@@ -1837,6 +1835,13 @@ class SmartEnergyAdvancedPanel extends HTMLElement {
       return;
     }
 
+    if (typeof action === "string" && action.startsWith("nav-norm-")) {
+      const out = handleNavNormalizeCommand(action, target, this._editConfig?.navigation, "/energy-advanced", (this._navNorm ||= {}));
+      if (out?.toast) this._toast(out.toast, out.toastType);
+      this._lastSignature = "";
+      this._queueRender(true);
+      return;
+    }
     if (action === "add-nav") {
       this._editConfig.navigation.buttons ||= [];
       this._editConfig.navigation.show = true;
