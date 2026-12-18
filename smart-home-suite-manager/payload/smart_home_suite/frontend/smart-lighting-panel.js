@@ -10,6 +10,8 @@
  * - switch.* entities can be visually represented as lights.
  */
 
+import { factoryNavButtons, navNormalizeHtml, handleNavNormalizeCommand } from "/smart_home_suite_static/smart-home-navigation.js?v=1151-nav1";
+
 const PANEL_VERSION = "1.0.3";
 const DOMAIN = "smart_lighting_panel";
 const HOLD_MS = 550;
@@ -130,12 +132,7 @@ const DEFAULTS = {
     icon_size: 24,
     font_size: 11,
     show_labels: true,
-    buttons: [
-      { show: true, label: "Inicio", icon: "mdi:home", path: "/smart-home", color: "#35ddd5" },
-      { show: true, label: "Energía", icon: "mdi:lightning-bolt-circle", path: "/energy-advanced", color: "#35ddd5" },
-      { show: true, label: "Automatiza", icon: "mdi:robot", path: "/smart-automations", color: "#b59cff" },
-      { show: true, label: "Soporte", icon: "mdi:face-agent", path: "/support", color: "#35ddd5" },
-    ],
+    buttons: factoryNavButtons("/lighting"),
   },
   areas: [
     {
@@ -584,7 +581,7 @@ class SmartLightingPanel extends HTMLElement {
   _editorNavigation(cfg) {
     const n = cfg.navigation;
     const buttons = (n.buttons || []).map((b, i) => `<div class="device-editor"><div class="device-editor-head"><div class="device-editor-title">${this._escape(b.label || `Botón ${i + 1}`)}</div><button class="tiny-btn danger" data-action="remove-nav" data-index="${i}">Eliminar</button></div><div class="device-editor-grid">${this._input(`navigation.buttons.${i}.show`, "Mostrar", b.show, { type: "checkbox" })}${this._input(`navigation.buttons.${i}.label`, "Texto", b.label)}${this._iconInput(`navigation.buttons.${i}.icon`, "Icono", b.icon)}${this._input(`navigation.buttons.${i}.path`, "Ruta", b.path)}${this._input(`navigation.buttons.${i}.color`, "Color", b.color, { type: "color" })}</div></div>`).join("");
-    return this._section("Navegación", `${this._input("navigation.show", "Mostrar navegación", n.show, { type: "checkbox" })}${this._input("navigation.position", "Posición", n.position, { type: "select", options: [["top", "Arriba"], ["bottom", "Abajo"]] })}${this._input("navigation.columns", "Columnas", n.columns, { type: "number", min: 1, max: 8 })}${this._input("navigation.show_labels", "Mostrar etiquetas", n.show_labels, { type: "checkbox" })}<div class="help">Puedes enlazar /smart-home, /smart-energy-advanced, otros paneles o vistas nativas.</div>${buttons}<button class="add-button" data-action="add-nav">+ Agregar botón</button>`);
+    return navNormalizeHtml({ nav: this._editConfig?.navigation, ownPath: "/lighting", store: (this._navNorm ||= {}), escape: (v) => this._escape(v), attr: "data-action", btnClass: "editor-btn" }) + this._section("Navegación", `${this._input("navigation.show", "Mostrar navegación", n.show, { type: "checkbox" })}${this._input("navigation.position", "Posición", n.position, { type: "select", options: [["top", "Arriba"], ["bottom", "Abajo"]] })}${this._input("navigation.columns", "Columnas", n.columns, { type: "number", min: 1, max: 8 })}${this._input("navigation.show_labels", "Mostrar etiquetas", n.show_labels, { type: "checkbox" })}<div class="help">Puedes enlazar /smart-home, /energy-advanced, otros paneles o vistas nativas.</div>${buttons}<button class="add-button" data-action="add-nav">+ Agregar botón</button>`);
   }
 
   _editorAdvanced(cfg) {
@@ -805,6 +802,13 @@ class SmartLightingPanel extends HTMLElement {
       }
       this._entityPicker = null;
       this._lastSignature = ""; this._queueRender(true); return;
+    }
+    if (typeof action === "string" && action.startsWith("nav-norm-")) {
+      const out = handleNavNormalizeCommand(action, target, this._editConfig?.navigation, "/lighting", (this._navNorm ||= {}));
+      if (out?.toast) this._toast(out.toast, out.toastType);
+      this._lastSignature = "";
+      this._queueRender(true);
+      return;
     }
     if (action === "add-nav") {
       this._editConfig.navigation.show = true;
