@@ -1,4 +1,4 @@
-# Modo cliente · Smart Home Suite 1.15.0
+# Modo cliente · Smart Home Suite (desde 1.15.0; vigente en 1.15.1)
 
 El **Modo cliente** separa lo que ve el instalador de lo que ve el cliente final:
 
@@ -60,14 +60,18 @@ Se hace **panel por panel** (5 veces por casa). Los botones se identifican por s
 
 ## Lista de comprobación por casa
 
-- [ ] Administrador: ve la barra lateral completa.
+- [ ] Administrador: ve la barra lateral completa (los paneles ocultos al cliente **siguen visibles para el administrador**, por diseño).
 - [ ] Cliente: solo ve Smart Home y los paneles que dejaste visibles; `/history`, `/logbook`, `/config` y `/home/overview` lo llevan a Smart Home (no a «Sin acceso»).
 - [ ] Cliente: desde cualquiera de los 5 paneles llega a los otros 4 con los botones (también en el móvil, sin menú lateral).
 - [ ] Casa con configuración antigua: en cada panel, Personalización → Navegación → *Normalizar navegación…* → revisar la vista previa → Aplicar → Guardar; los botones ocultos a propósito siguen ocultos.
 - [ ] Cliente: en `/support` los iconos de navegación tienen color y los botones abren el panel que dicen.
 - [ ] Soporte remoto (requiere Spook): el cliente *Permite*, *Extiende* y *Finaliza*; la cuenta de soporte no puede extender ni iniciar; reiniciar HA con la ventana abierta la desactiva.
 - [ ] Desactivar el modo y guardar: el cliente recupera los paneles (recarga el navegador).
-- [ ] Diagnóstico de la integración: aparece la sección `client_mode`; el sensor «Versión» muestra `1.15.0`.
+- [ ] Diagnóstico de la integración: aparece la sección `client_mode`; el sensor «Versión» muestra la versión instalada (`1.15.1`).
+
+## Cómo comprobar que un panel está oculto
+
+Solo se oculta a usuarios **no administradores**: con una cuenta administradora los verás siempre. Comprueba con un usuario cliente (ventana privada) o, sin iniciar sesión como cliente, en Herramientas para desarrolladores → Estados → entidad «Versión» de Smart Home Suite → atributo `client_mode.restricted_panels`.
 
 ## Diagnóstico si el cliente no es redirigido
 

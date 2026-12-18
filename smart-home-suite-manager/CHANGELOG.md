@@ -16,6 +16,7 @@
 - Versiones de los módulos sin cambio.
 - Herramientas de prueba: `docs/PRUEBAS_ALPHA.md` (cómo probar una versión de rama sin que el add-on la sobrescriba), `scripts/check_installed.sh` (comprueba la versión realmente instalada) y `scripts/make_local_addon.sh` (add-on local de prueba, sin publicar imágenes).
 - Consolida 1.15.1-alpha.1 sin cambios funcionales: solo se quitan las marcas alpha.
+- Documentación al día para 1.15.1: README raíz y del Manager, `DOCS.md` (pestaña Documentación del add-on), README de módulos, `docs/CLIENT_MODE.md` (el administrador siempre ve la barra completa; cómo verificar el ocultado) y `docs/PRUEBAS_ALPHA.md`.
 
 ## 1.15.0 - 2026-12-16
 

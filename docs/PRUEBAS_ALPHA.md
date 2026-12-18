@@ -1,6 +1,6 @@
 # Cómo probar una alpha de Smart Home Suite
 
-## Por qué el add-on dice 1.15.0 y la integración vuelve a 1.15.0
+## Por qué el add-on muestra la versión de `main` y la integración «vuelve» a ella
 
 Son dos piezas distintas:
 
@@ -9,9 +9,9 @@ Son dos piezas distintas:
 
 El add-on usa `image: ghcr.io/…/smart-home-suite-manager` en `config.yaml`: Home Assistant **no lo construye, lo descarga** con la etiqueta igual a su versión. Esa imagen solo se publica desde `main` (CI). Por eso, mientras la alpha viva en una rama:
 
-1. La tienda de add-ons sigue mostrando **1.15.0** (lee `config.yaml` de `main`).
+1. La tienda de add-ons sigue mostrando la versión de `main` (lee su `config.yaml`), no la de la rama.
 2. Si apuntas la tienda a la rama, intentará bajar la imagen de la versión de la rama (p. ej. `1.15.1-alpha.1`), que no existe.
-3. Si copiaste la integración alpha a mano y luego **ejecutas el add-on 1.15.0** (aunque sea «Iniciar» con `install_repair`), este **sobrescribe tu alpha con su copia 1.15.0**. Es lo más probable de lo que viste.
+3. Si copiaste la integración alpha a mano y luego **ejecutas el add-on publicado** (aunque sea «Iniciar» con `install_repair`), este **sobrescribe tu alpha con la copia que lleva dentro**. Es lo más probable de lo que viste.
 
 Regla: **durante una prueba alpha, no inicies el add-on oficial** (o ponle `validate_only`).
 
